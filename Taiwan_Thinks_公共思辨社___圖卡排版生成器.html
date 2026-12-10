@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Taiwan Thinks 公共思辨社 — 圖卡排版生成器</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;600;700;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ttNavy: '#123052',
+            ttNavyDark: '#0C213A',
+            ttCream: '#F9F7F1',
+            ttBeige: '#DCDAD3',
+            ttGold: '#B8A378',
+            ttGoldDark: '#9E6B3B',
+            ttCrimson: '#9B2C2C',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', '"Playfair Display"', 'Georgia', 'serif'],
+            cinzel: ['"Cinzel"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1ede6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b8a378;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9e6b3b;
+    }
+    body {
+      overscroll-behavior-y: contain;
+      background-color: #EFECE6;
+      color: #123052;
+    }
+    input[type="range"] {
+      accent-color: #123052;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-ttNavy selection:text-ttCream">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-ttNavy text-ttCream shadow-md sticky top-0 z-30 border-b border-ttGold/30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-ttCream/10 border border-ttGold/50 flex items-center justify-center font-cinzel font-bold text-lg tracking-wider text-ttCream">
+          TT
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-wider flex items-center gap-2">
+            <span>TAIWAN THINKS</span>
+            <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-ttGold/20 text-ttGold border border-ttGold/40">公共思辨社</span>
+          </h1>
+          <p class="text-[11px] text-ttBeige/80 hidden sm:block">Threads / IG 1080×1080 圖卡自動排版與相簿匯出工具</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnAutoSplitModal" class="px-3 py-2 rounded-lg bg-ttCream/10 hover:bg-ttCream/20 active:scale-95 transition text-xs sm:text-sm font-medium border border-ttGold/40 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-ttGold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          <span>貼上長文自動分頁</span>
+        </button>
+        <button type="button" id="btnExportAll" class="px-3 py-2 rounded-lg bg-ttGold text-ttNavyDark hover:bg-ttGold/90 active:scale-95 transition text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          <span>匯出全部頁面</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: Editor Controls -->
+    <section class="lg:col-span-7 flex flex-col gap-4 order-2 lg:order-1">
+
+      <!-- Page Tabs & Carousel Management Bar -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-ttGold/40">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-ttNavy/70 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-ttNavy"></span>
+            輪播頁面管理（共 <span id="totalPageCount">1</span> 頁）
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnMovePrev" title="往前移動" class="p-1.5 rounded-lg bg-ttCream hover:bg-ttBeige/60 text-ttNavy border border-ttGold/40 disabled:opacity-30 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+            <button type="button" id="btnMoveNext" title="往後移動" class="p-1.5 rounded-lg bg-ttCream hover:bg-ttBeige/60 text-ttNavy border border-ttGold/40 disabled:opacity-30 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+            <button type="button" id="btnDuplicatePage" title="複製本頁" class="px-2.5 py-1.5 rounded-lg bg-ttCream hover:bg-ttBeige/60 text-ttNavy border border-ttGold/40 text-xs font-medium transition">
+              複製本頁
+            </button>
+            <button type="button" id="btnDeletePage" title="刪除本頁" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium transition">
+              刪除
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1.5" id="pageTabsContainer">
+          <!-- Dynamically rendered page pills -->
+        </div>
+      </div>
+
+      <!-- Content Editor Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-ttGold/40 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ttBeige/60 pb-2.5">
+          <h2 class="text-base font-bold text-ttNavy flex items-center gap-2">
+            <span>編輯第 <span id="currentPageLabel">1</span> 頁內容</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnClearCurrentText" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+              一鍵清空本頁內容
+            </button>
+            <button type="button" id="btnClearAllText" class="px-2.5 py-1 rounded-lg bg-ttCream hover:bg-ttBeige/70 text-ttNavy border border-ttGold/50 text-xs font-medium transition">
+              清空全部頁面
+            </button>
+          </div>
+        </div>
+
+        <!-- Album Image Insertion & Layout Panel -->
+        <div class="bg-ttCream/70 rounded-xl p-3.5 border border-ttGold/60 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-ttNavy flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-ttGoldDark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+              <span>本頁相簿配圖（選填，支援拖曳至右側畫布）</span>
+            </span>
+
+            <div class="flex items-center gap-2">
+              <label for="slideImageInput" class="cursor-pointer px-3 py-1.5 rounded-lg bg-ttNavy hover:bg-ttNavyDark active:scale-95 text-ttCream text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-ttGold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span id="btnPickImageLabel">從相簿插入圖片</span>
+              </label>
+              <input type="file" id="slideImageInput" accept="image/*" class="hidden" />
+              <button type="button" id="btnRemoveSlideImage" class="hidden px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+                移除圖片
+              </button>
+            </div>
+          </div>
+
+          <!-- Image Controls (Visible when an image is attached to the current slide) -->
+          <div id="slideImageControls" class="hidden pt-2.5 border-t border-ttGold/40 space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-ttNavy/80 mb-1.5">圖片排版位置</label>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                <button type="button" data-img-layout="top" class="img-layout-btn px-2 py-1.5 rounded-lg border border-ttGold/50 text-xs font-medium transition text-center">頂部橫幅</button>
+                <button type="button" data-img-layout="bottom" class="img-layout-btn px-2 py-1.5 rounded-lg border border-ttGold/50 text-xs font-medium transition text-center">底部配圖</button>
+                <button type="button" data-img-layout="left" class="img-layout-btn px-2 py-1.5 rounded-lg border border-ttGold/50 text-xs font-medium transition text-center">左側並排</button>
+                <button type="button" data-img-layout="right" class="img-layout-btn px-2 py-1.5 rounded-lg border border-ttGold/50 text-xs font-medium transition text-center">右側並排</button>
+                <button type="button" data-img-layout="full" class="img-layout-btn col-span-2 sm:col-span-1 px-2 py-1.5 rounded-lg border border-ttGold/50 text-xs font-medium transition text-center">純圖滿版</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex rounded-lg border border-ttGold/50 overflow-hidden bg-white">
+                <button type="button" data-img-fit="cover" class="img-fit-btn px-2.5 py-1 text-xs font-medium transition">填滿裁切 Cover</button>
+                <button type="button" data-img-fit="contain" class="img-fit-btn px-2.5 py-1 text-xs font-medium transition">完整顯示 Contain</button>
+              </div>
+
+              <div class="flex items-center gap-3 text-xs font-medium text-ttNavy">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" id="chkImgRounded" class="rounded text-ttNavy focus:ring-ttNavy w-3.5 h-3.5" />
+                  <span>圓角</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" id="chkImgBorder" class="rounded text-ttNavy focus:ring-ttNavy w-3.5 h-3.5" />
+                  <span>細金邊框</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <div class="flex justify-between text-[11px] font-medium mb-1">
+                  <span id="lblImgSizeSlider">圖片高度</span>
+                  <span id="valImgSize" class="font-bold text-ttNavy">260 px</span>
+                </div>
+                <input type="range" id="rangeImgSize" min="150" max="560" step="10" value="260" class="w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-medium mb-1">
+                  <span>水平焦點 (左右)</span>
+                  <span id="valImgPosX" class="font-bold text-ttNavy">50%</span>
+                </div>
+                <input type="range" id="rangeImgPosX" min="0" max="100" step="2" value="50" class="w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-medium mb-1">
+                  <span>垂直焦點 (上下)</span>
+                  <span id="valImgPosY" class="font-bold text-ttNavy">50%</span>
+                </div>
+                <input type="range" id="rangeImgPosY" min="0" max="100" step="2" value="50" class="w-full cursor-pointer" />
+              </div>
+            </div>
+
+            <div>
+              <input type="text" id="inputImgCaption" placeholder="圖片來源 / 圖說備註（選填，顯示於圖片下方或純圖底部）" class="w-full px-3 py-1.5 rounded-lg bg-white border border-ttGold/50 focus:outline-none focus:border-ttNavy text-xs text-ttNavy" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Category / Tag Pill -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ttNavy/80 mb-1">頂部標籤 / 分類（選填）</label>
+            <input type="text" id="inputTag" placeholder="例如：議題思辨｜觀點拆解" class="w-full px-3 py-2 rounded-xl bg-ttCream/60 border border-ttGold/50 focus:outline-none focus:border-ttNavy text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ttNavy/80 mb-1">底部註解 / 資料來源（選填）</label>
+            <input type="text" id="inputSource" placeholder="例如：資料來源：公共思辨社整理" class="w-full px-3 py-2 rounded-xl bg-ttCream/60 border border-ttGold/50 focus:outline-none focus:border-ttNavy text-sm" />
+          </div>
+        </div>
+
+        <!-- Page Title -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <label class="text-xs font-bold text-ttNavy/80">本頁標題（支援換行）</label>
+            <div class="flex items-center gap-1.5">
+              <div class="inline-flex rounded-lg border border-ttGold/50 overflow-hidden bg-ttCream/50">
+                <button type="button" data-title-align="left" class="title-align-btn px-2 py-1 text-xs font-medium transition">靠左</button>
+                <button type="button" data-title-align="center" class="title-align-btn px-2 py-1 text-xs font-medium transition">置中</button>
+              </div>
+              <div class="flex items-center gap-1 ml-1">
+                <button type="button" data-title-color="#123052" title="深海軍藍" class="title-color-btn w-5 h-5 rounded-full bg-[#123052] ring-2 ring-offset-1 ring-transparent"></button>
+                <button type="button" data-title-color="#9E6B3B" title="暖金棕" class="title-color-btn w-5 h-5 rounded-full bg-[#9E6B3B] ring-2 ring-offset-1 ring-transparent"></button>
+                <button type="button" data-title-color="#9B2C2C" title="思辨紅" class="title-color-btn w-5 h-5 rounded-full bg-[#9B2C2C] ring-2 ring-offset-1 ring-transparent"></button>
+              </div>
+            </div>
+          </div>
+          <textarea id="inputTitle" rows="2" placeholder="輸入本頁核心標題..." class="w-full px-3 py-2 rounded-xl bg-ttCream/60 border border-ttGold/50 focus:outline-none focus:border-ttNavy text-base font-bold text-ttNavy resize-y"></textarea>
+        </div>
+
+        <!-- Body Text with Formatting Toolbar -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label class="text-xs font-bold text-ttNavy/80">內文排版</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnWrapBold" class="px-2 py-1 rounded-md bg-ttNavy/10 hover:bg-ttNavy/20 text-ttNavy text-xs font-bold transition" title="選取文字後點擊，或直接輸入 **文字**">
+                **深藍粗體**
+              </button>
+              <button type="button" id="btnWrapHighlight" class="px-2 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-ttGoldDark text-xs font-bold transition" title="選取文字後點擊，或直接輸入 ==文字==">
+                ==暖金重點==
+              </button>
+            </div>
+          </div>
+          <textarea id="inputBody" rows="7" placeholder="輸入本頁內文...&#10;提示：使用 **文字** 可變粗體，使用 ==文字== 可標示重點色。" class="w-full px-3.5 py-2.5 rounded-xl bg-ttCream/60 border border-ttGold/50 focus:outline-none focus:border-ttNavy text-sm sm:text-base leading-relaxed text-ttNavy resize-y"></textarea>
+          <p class="text-[11px] text-ttNavy/60 mt-1">
+            排版語法提示：<code class="bg-ttCream px-1 rounded">**粗體強調**</code>、<code class="bg-amber-50 text-ttGoldDark px-1 rounded">==焦點著色==</code>，空白行會自動產生段落間距。
+          </p>
+        </div>
+      </div>
+
+      <!-- Typography & Template Settings Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-ttGold/40 space-y-4">
+        <div class="flex items-center justify-between border-b border-ttBeige/60 pb-2">
+          <h3 class="text-sm font-bold text-ttNavy">版面與字體微調</h3>
+          <button type="button" id="btnApplyStyleAll" class="text-xs px-2.5 py-1 rounded-lg bg-ttNavy/10 hover:bg-ttNavy/20 text-ttNavy font-medium transition">
+            套用此字級設定至全部頁面
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span>標題大小</span>
+              <span id="valTitleSize" class="font-bold text-ttNavy">52 px</span>
+            </div>
+            <input type="range" id="rangeTitleSize" min="32" max="76" step="2" value="52" class="w-full cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span>內文字級</span>
+              <span id="valBodySize" class="font-bold text-ttNavy">34 px</span>
+            </div>
+            <input type="range" id="rangeBodySize" min="22" max="50" step="1" value="34" class="w-full cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span>內文行距</span>
+              <span id="valLineHeight" class="font-bold text-ttNavy">1.65 倍</span>
+            </div>
+            <input type="range" id="rangeLineHeight" min="1.25" max="2.1" step="0.05" value="1.65" class="w-full cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span>段落間距</span>
+              <span id="valParaSpacing" class="font-bold text-ttNavy">24 px</span>
+            </div>
+            <input type="range" id="rangeParaSpacing" min="8" max="56" step="2" value="24" class="w-full cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span>左右留白邊距</span>
+              <span id="valPaddingX" class="font-bold text-ttNavy">68 px</span>
+            </div>
+            <input type="range" id="rangePaddingX" min="36" max="110" step="4" value="68" class="w-full cursor-pointer" />
+          </div>
+
+          <div class="flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium">垂直對齊</span>
+              <div class="inline-flex rounded-lg border border-ttGold/50 overflow-hidden bg-ttCream/50">
+                <button type="button" data-valign="top" class="valign-btn px-2.5 py-1 text-xs font-medium transition">靠上</button>
+                <button type="button" data-valign="center" class="valign-btn px-2.5 py-1 text-xs font-medium transition">垂直置中</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium">內文字體</span>
+              <div class="inline-flex rounded-lg border border-ttGold/50 overflow-hidden bg-ttCream/50">
+                <button type="button" data-font="sans" class="font-btn px-2.5 py-1 text-xs font-medium transition">黑體 (易讀)</button>
+                <button type="button" data-font="serif" class="font-btn px-2.5 py-1 text-xs font-medium transition">明體 (人文)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-ttBeige/60 flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-ttNavy">
+            <input type="checkbox" id="chkPageIndicator" class="rounded text-ttNavy focus:ring-ttNavy w-4 h-4" />
+            <span>顯示右下角頁碼與滑動提示 (如 1/2 →)</span>
+          </label>
+
+          <div class="flex items-center gap-2">
+            <label for="uploadBgInput" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-ttCream hover:bg-ttBeige/60 text-ttNavy border border-ttGold/50 text-xs font-medium transition">
+              自訂底圖覆蓋 (選用)
+            </label>
+            <input type="file" id="uploadBgInput" accept="image/*" class="hidden" />
+            <button type="button" id="btnClearCustomBg" class="hidden text-xs text-red-600 hover:underline">移除底圖</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Sticky Live Preview & Direct Export -->
+    <section class="lg:col-span-5 lg:sticky lg:top-20 flex flex-col items-center gap-3.5 order-1 lg:order-2">
+      
+      <!-- Canvas Container (1:1 Aspect Ratio) -->
+      <div class="w-full max-w-[460px] lg:max-w-full bg-white p-2 sm:p-3 rounded-2xl shadow-lg border border-ttGold/50">
+        <div id="canvasDropZone" class="relative w-full aspect-square rounded-xl overflow-hidden bg-ttBeige shadow-inner transition ring-2 ring-transparent">
+          <!-- High-res 1080x1080 Canvas scaled via CSS -->
+          <canvas id="previewCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
+          <!-- Drag-and-drop overlay cue -->
+          <div id="dropOverlayCue" class="hidden absolute inset-0 bg-ttNavy/80 backdrop-blur-xs flex flex-col items-center justify-center text-ttCream pointer-events-none">
+            <svg class="w-10 h-10 text-ttGold mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <p class="text-sm font-bold">放開滑鼠將圖片插入本頁</p>
+          </div>
+        </div>
+
+        <!-- Quick Prev/Next Bar below canvas -->
+        <div class="flex items-center justify-between mt-2.5 px-1">
+          <button type="button" id="btnCanvasPrev" class="px-3 py-1.5 rounded-lg bg-ttCream hover:bg-ttBeige/70 text-ttNavy text-xs font-bold border border-ttGold/40 disabled:opacity-40 transition">
+            ← 上一頁
+          </button>
+          <span id="canvasPageIndicator" class="text-xs font-bold text-ttNavy tracking-wider">
+            第 1 / 1 頁 (1080×1080px)
+          </span>
+          <button type="button" id="btnCanvasNext" class="px-3 py-1.5 rounded-lg bg-ttCream hover:bg-ttBeige/70 text-ttNavy text-xs font-bold border border-ttGold/40 disabled:opacity-40 transition">
+            下一頁 →
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Export CTA Button -->
+      <div class="w-full max-w-[460px] lg:max-w-full flex flex-col sm:flex-row gap-2.5">
+        <button type="button" id="btnExportCurrent" class="flex-1 py-3.5 px-4 rounded-xl bg-ttNavy hover:bg-ttNavyDark active:scale-[0.99] text-ttCream font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 border border-ttGold/40">
+          <svg class="w-5 h-5 text-ttGold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span>匯出本頁圖卡（可長按存相簿）</span>
+        </button>
+      </div>
+      <p class="text-[11px] text-ttNavy/70 text-center max-w-md">
+        iPhone / iPad 用戶點擊「匯出本頁圖卡」後，可直接<strong>長按圖片 →「儲存到照片」</strong>或使用系統分享儲存至相簿。
+      </p>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: Auto-Split Long Text Modal -->
+  <div id="autoSplitModal" class="fixed inset-0 z-50 hidden bg-ttNavyDark/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-ttGold space-y-4">
+      <div class="flex items-center justify-between border-b border-ttBeige pb-3">
+        <h3 class="text-lg font-bold text-ttNavy">貼上長文自動分頁</h3>
+        <button type="button" id="closeAutoSplitModal" class="p-1.5 rounded-lg hover:bg-ttCream text-ttNavy">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-ttNavy/80 leading-relaxed">
+        將整篇貼文貼在下方，系統會依照 <code class="bg-ttCream px-1.5 py-0.5 rounded font-bold">---</code>（三個減號）自動切分成多張圖卡。每頁的第一行會自動設為「標題」，其餘為「內文」。
+      </p>
+      <textarea id="autoSplitTextarea" rows="9" placeholder="第一頁標題&#10;這裡是第一頁的內文，可以使用 **粗體** 或 ==重點==。&#10;---&#10;第二頁標題&#10;這裡是第二頁的內文..." class="w-full p-3.5 rounded-xl bg-ttCream/60 border border-ttGold/60 focus:outline-none focus:border-ttNavy text-sm leading-relaxed"></textarea>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" id="cancelAutoSplit" class="px-4 py-2 rounded-xl bg-ttCream text-ttNavy text-sm font-medium hover:bg-ttBeige/60 transition">取消</button>
+        <button type="button" id="confirmAutoSplit" class="px-5 py-2 rounded-xl bg-ttNavy text-ttCream text-sm font-bold hover:bg-ttNavyDark transition">確認產生多頁圖卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Export Single Image (Photo Album Friendly) -->
+  <div id="exportSingleModal" class="fixed inset-0 z-50 hidden bg-ttNavyDark/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-ttGold flex flex-col items-center gap-4 max-h-[92vh] overflow-y-auto">
+      <div class="w-full flex items-center justify-between border-b border-ttBeige pb-2.5">
+        <h3 class="text-base font-bold text-ttNavy">圖卡已產生（1080×1080）</h3>
+        <button type="button" id="closeExportSingle" class="p-1 rounded-lg hover:bg-ttCream text-ttNavy">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="w-full bg-ttCream border border-ttGold/60 rounded-xl p-2.5 text-center">
+        <p class="text-xs font-bold text-ttNavy">📱 手機 / iPad 存相簿教學</p>
+        <p class="text-[11px] text-ttNavy/80 mt-0.5">直接<strong>長按下方圖片</strong>，選擇「儲存到照片」即可存入相簿！</p>
+      </div>
+
+      <div class="w-full aspect-square rounded-xl overflow-hidden border border-ttGold/50 shadow-md bg-ttBeige">
+        <img id="exportedSingleImg" src="" alt="Taiwan Thinks 圖卡" class="w-full h-full object-contain block select-none" />
+      </div>
+
+      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" id="btnNativeShare" class="py-2.5 px-4 rounded-xl bg-ttGold text-ttNavyDark font-bold text-sm hover:bg-ttGold/90 transition flex items-center justify-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+          <span>分享 / 存至相簿</span>
+        </button>
+        <a id="btnDirectDownload" download="TaiwanThinks-page-1.png" href="#" class="py-2.5 px-4 rounded-xl bg-ttNavy text-ttCream font-bold text-sm hover:bg-ttNavyDark transition flex items-center justify-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span>下載 PNG 檔案</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Export All Pages Gallery -->
+  <div id="exportAllModal" class="fixed inset-0 z-50 hidden bg-ttNavyDark/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-5 shadow-2xl border border-ttGold flex flex-col gap-4 max-h-[92vh]">
+      <div class="flex items-center justify-between border-b border-ttBeige pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-ttNavy">全部輪播圖卡總覽（1080×1080）</h3>
+          <p class="text-xs text-ttNavy/70">手機或平板用戶可直接<strong>長按任一張圖片 →「儲存到照片」</strong>逐張存入相簿。</p>
+        </div>
+        <button type="button" id="closeExportAll" class="p-1.5 rounded-lg hover:bg-ttCream text-ttNavy">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div id="exportAllGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 overflow-y-auto p-1">
+        <!-- Dynamically populated gallery items -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-ttNavyDark text-ttCream px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-xl border border-ttGold/50">
+    提示訊息
+  </div>
+
+  <script>
+    /**
+     * Taiwan Thinks 公共思辨社 — 圖卡排版生成器
+     * Self-contained 1080x1080 vector template + rich text + photo album layout engine
+     */
+
+    function createBlankSlide(idSuffix = Date.now()) {
+      return {
+        id: 'slide-' + idSuffix,
+        tag: '',
+        title: '',
+        titleAlign: 'left',
+        titleColor: '#123052',
+        body: '',
+        source: '',
+        titleSize: 52,
+        bodySize: 34,
+        lineHeight: 1.65,
+        paraSpacing: 24,
+        paddingX: 68,
+        vAlign: 'center',
+        fontFamily: 'sans',
+        showIndicator: false,
+        // Per-slide Album Image properties
+        imageDataUrl: '',
+        imageLayout: 'top',     // 'top' | 'bottom' | 'left' | 'right' | 'full'
+        imageFit: 'cover',      // 'cover' | 'contain'
+        imageSize: 270,         // Height in px for top/bottom, or width in px for left/right
+        imagePosX: 50,          // Focal point X (0-100%)
+        imagePosY: 50,          // Focal point Y (0-100%)
+        imageRounded: true,
+        imageBorder: true,
+        imageCaption: ''
+      };
+    }
+
+    const STORAGE_KEY = 'taiwan_thinks_carousel_draft_v4';
+
+    let state = {
+      slides: [createBlankSlide('1')],
+      currentIndex: 0,
+      customBgImage: null
+    };
+
+    const slideImageCache = {};
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.slides));
+      } catch (e) {
+        try {
+          const lightSlides = state.slides.map(s => ({ ...s, imageDataUrl: '' }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lightSlides));
+        } catch (err) {}
+      }
+    }
+
+    function ensureSlideImageLoaded(slide, callback) {
+      if (!slide || !slide.imageDataUrl) {
+        if (slide) delete slideImageCache[slide.id];
+        if (callback) callback(null);
+        return null;
+      }
+      const cached = slideImageCache[slide.id];
+      if (cached && cached.src === slide.imageDataUrl && cached.complete && cached.naturalWidth > 0) {
+        if (callback) callback(cached);
+        return cached;
+      }
+      const img = new Image();
+      img.onload = () => {
+        slideImageCache[slide.id] = img;
+        if (callback) callback(img);
+      };
+      img.onerror = () => {
+        delete slideImageCache[slide.id];
+        if (callback) callback(null);
+      };
+      img.src = slide.imageDataUrl;
+      slideImageCache[slide.id] = img;
+      return (img.complete && img.naturalWidth > 0) ? img : null;
+    }
+
+    function preloadAllSlideImages() {
+      state.slides.forEach((slide, idx) => {
+        if (slide.imageDataUrl) {
+          ensureSlideImageLoaded(slide, () => {
+            if (idx === state.currentIndex && ctx) {
+              renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+            }
+          });
+        }
+      });
+    }
+
+    /**
+     * Rounded rectangle helper path
+     */
+    function roundRectPath(targetCtx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      targetCtx.beginPath();
+      targetCtx.moveTo(x + radius, y);
+      targetCtx.arcTo(x + w, y, x + w, y + h, radius);
+      targetCtx.arcTo(x + w, y + h, x, y + h, radius);
+      targetCtx.arcTo(x, y + h, x, y, radius);
+      targetCtx.arcTo(x, y, x + w, y, radius);
+      targetCtx.closePath();
+    }
+
+    /**
+     * Draw the exact 1080x1080 Taiwan Thinks 公共思辨社 template background
+     */
+    function renderTemplateBackground(targetCtx) {
+      const W = 1080;
+      const H = 1080;
+
+      targetCtx.save();
+
+      // If user uploaded a custom full-bleed background override, draw it cleanly
+      if (state.customBgImage && state.customBgImage.complete && state.customBgImage.naturalWidth > 0) {
+        targetCtx.drawImage(state.customBgImage, 0, 0, W, H);
+        targetCtx.restore();
+        return;
+      }
+
+      // 1. Base warm light stone / beige (#DCDAD3)
+      targetCtx.fillStyle = '#DCDAD3';
+      targetCtx.fillRect(0, 0, W, H);
+
+      // 2. Upper deep navy blue (#123052) with subtle diagonal cut (y=710 left -> y=660 right)
+      const navyGrad = targetCtx.createLinearGradient(0, 0, 0, 720);
+      navyGrad.addColorStop(0, '#123052');
+      navyGrad.addColorStop(1, '#102B4A');
+      targetCtx.fillStyle = navyGrad;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, 0);
+      targetCtx.lineTo(W, 0);
+      targetCtx.lineTo(W, 660);
+      targetCtx.lineTo(0, 710);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // 3. Top-right gold dot matrix decoration (#B8A378, 5 rows x 6 cols)
+      targetCtx.fillStyle = 'rgba(184, 163, 120, 0.85)';
+      const dotStartX = 922;
+      const dotStartY = 24;
+      const dotGapX = 25;
+      const dotGapY = 22;
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 6; c++) {
+          targetCtx.beginPath();
+          targetCtx.arc(dotStartX + c * dotGapX, dotStartY + r * dotGapY, 2.3, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+
+      // 4. Centered Brand Header: "TAIWAN THINKS" + "公共思辨社" with diamond-tipped gold lines
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillStyle = '#FFFFFF';
+      targetCtx.font = '700 54px "Playfair Display", "Noto Serif TC", Georgia, serif';
+
+      // Draw spaced uppercase letters cleanly on all browsers
+      const brandTitle = 'T A I W A N   T H I N K S';
+      targetCtx.fillText(brandTitle, W / 2, 104);
+
+      // Subtitle "公共思辨社"
+      const subTitle = '公 共 思 辨 社';
+      targetCtx.font = '500 33px "Noto Serif TC", "Noto Sans TC", serif';
+      targetCtx.fillStyle = '#FAF8F4';
+      targetCtx.fillText(subTitle, W / 2, 174);
+
+      // Left & right thin gold lines with diamond endpoints flanking "公共思辨社"
+      const subTextWidth = targetCtx.measureText(subTitle).width;
+      const lineInnerGap = 32;
+      const lineLength = 175;
+      const lineY = 174;
+
+      const leftDiamondX = W / 2 - subTextWidth / 2 - lineInnerGap;
+      const leftStartX = leftDiamondX - lineLength;
+      const rightDiamondX = W / 2 + subTextWidth / 2 + lineInnerGap;
+      const rightEndX = rightDiamondX + lineLength;
+
+      targetCtx.strokeStyle = '#B8A378';
+      targetCtx.fillStyle = '#B8A378';
+      targetCtx.lineWidth = 2;
+
+      // Left line + diamond
+      targetCtx.beginPath();
+      targetCtx.moveTo(leftStartX, lineY);
+      targetCtx.lineTo(leftDiamondX, lineY);
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(leftDiamondX, lineY - 6);
+      targetCtx.lineTo(leftDiamondX + 6, lineY);
+      targetCtx.lineTo(leftDiamondX, lineY + 6);
+      targetCtx.lineTo(leftDiamondX - 6, lineY);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Right line + diamond
+      targetCtx.beginPath();
+      targetCtx.moveTo(rightDiamondX, lineY);
+      targetCtx.lineTo(rightEndX, lineY);
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(rightDiamondX, lineY - 6);
+      targetCtx.lineTo(rightDiamondX + 6, lineY);
+      targetCtx.lineTo(rightDiamondX, lineY + 6);
+      targetCtx.lineTo(rightDiamondX - 6, lineY);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // 5. Main Cream Card Container (x=30, y=230, w=1020, h=715, radius=24)
+      const cardX = 30;
+      const cardY = 230;
+      const cardW = 1020;
+      const cardH = 715;
+      const cardR = 24;
+
+      // Subtle card drop shadow
+      targetCtx.save();
+      targetCtx.shadowColor = 'rgba(12, 33, 58, 0.12)';
+      targetCtx.shadowBlur = 20;
+      targetCtx.shadowOffsetY = 6;
+      roundRectPath(targetCtx, cardX, cardY, cardW, cardH, cardR);
+      targetCtx.fillStyle = '#F9F7F1';
+      targetCtx.fill();
+      targetCtx.restore();
+
+      // Outer subtle border
+      roundRectPath(targetCtx, cardX, cardY, cardW, cardH, cardR);
+      targetCtx.strokeStyle = 'rgba(197, 179, 142, 0.55)';
+      targetCtx.lineWidth = 1.5;
+      targetCtx.stroke();
+
+      // Inner thin gold double-line border (#C5B38E, inset 8px, radius=18)
+      roundRectPath(targetCtx, cardX + 8, cardY + 8, cardW - 16, cardH - 16, 18);
+      targetCtx.strokeStyle = '#C5B38E';
+      targetCtx.lineWidth = 2;
+      targetCtx.stroke();
+
+      // 6. Edge Decorative Accents
+      // Left edge: 4 parallel thin diagonal gold/taupe lines (x=0 to 56, y~580-715)
+      targetCtx.strokeStyle = '#B8A378';
+      targetCtx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const offsetY = i * 28;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, 580 + offsetY);
+        targetCtx.lineTo(56, 636 + offsetY);
+        targetCtx.stroke();
+      }
+
+      // Right edge: 2 vertical thin dark lines (x=1062, 1072, y=675 to 945)
+      targetCtx.strokeStyle = 'rgba(18, 48, 82, 0.65)';
+      targetCtx.lineWidth = 1.8;
+      [1062, 1072].forEach(vx => {
+        targetCtx.beginPath();
+        targetCtx.moveTo(vx, 675);
+        targetCtx.lineTo(vx, 945);
+        targetCtx.stroke();
+      });
+
+      // 7. Footer (centered around y=1010): Dark navy envelope icon (#123052) + "@TaiwanThinks"
+      const footerY = 1010;
+      const handleText = '@TaiwanThinks';
+      targetCtx.font = '500 40px "Inter", "Noto Sans TC", sans-serif';
+      const handleW = targetCtx.measureText(handleText).width;
+      const iconW = 48;
+      const iconH = 34;
+      const iconGap = 16;
+      const totalFooterW = iconW + iconGap + handleW;
+      const footerStartX = (W - totalFooterW) / 2;
+
+      // Envelope rounded badge
+      const envX = footerStartX;
+      const envY = footerY - iconH / 2;
+      roundRectPath(targetCtx, envX, envY, iconW, iconH, 7);
+      targetCtx.fillStyle = '#123052';
+      targetCtx.fill();
+
+      // Envelope white flap V-stroke
+      targetCtx.strokeStyle = '#F9F7F1';
+      targetCtx.lineWidth = 2.4;
+      targetCtx.lineJoin = 'round';
+      targetCtx.beginPath();
+      targetCtx.moveTo(envX + 5, envY + 6);
+      targetCtx.lineTo(envX + iconW / 2, envY + iconH * 0.58);
+      targetCtx.lineTo(envX + iconW - 5, envY + 6);
+      targetCtx.stroke();
+
+      // Handle text
+      targetCtx.fillStyle = '#123052';
+      targetCtx.textAlign = 'left';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(handleText, envX + iconW + iconGap, footerY + 2);
+
+      targetCtx.restore();
+    }
+
+    /**
+     * Wrap title lines respecting explicit newlines and CJK/English character widths
+     */
+    function wrapTitleLines(targetCtx, rawTitle, maxWidth, fontSize) {
+      if (!rawTitle || !rawTitle.trim()) return [];
+      targetCtx.font = `700 ${fontSize}px "Noto Serif TC", "Noto Sans TC", serif`;
+      const lines = [];
+      const hardLines = rawTitle.split('\n');
+
+      hardLines.forEach(hLine => {
+        if (hLine.trim() === '') {
+          lines.push('');
+          return;
+        }
+        let current = '';
+        for (const ch of hLine) {
+          const test = current + ch;
+          if (targetCtx.measureText(test).width > maxWidth && current.length > 0) {
+            lines.push(current);
+            current = ch;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+      });
+
+      return lines;
+    }
+
+    /**
+     * Parse inline formatting (**bold** and ==highlight==) and wrap into lines
+     */
+    function wrapStyledParagraph(targetCtx, paragraphText, maxWidth, fontSize, fontCSS) {
+      const hardLines = paragraphText.split('\n');
+      const outputLines = [];
+
+      hardLines.forEach(rawLine => {
+        if (rawLine.trim() === '') {
+          outputLines.push([]);
+          return;
+        }
+
+        // Tokenize **bold** and ==highlight==
+        const segments = [];
+        const regex = /(\*\*[^*]+\*\*|==[^=]+==)/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(rawLine)) !== null) {
+          if (match.index > lastIndex) {
+            segments.push({ text: rawLine.slice(lastIndex, match.index), bold: false, highlight: false });
+          }
+          const token = match[0];
+          if (token.startsWith('**')) {
+            segments.push({ text: token.slice(2, -2), bold: true, highlight: false });
+          } else if (token.startsWith('==')) {
+            segments.push({ text: token.slice(2, -2), bold: true, highlight: true });
+          }
+          lastIndex = regex.lastIndex;
+        }
+        if (lastIndex < rawLine.length) {
+          segments.push({ text: rawLine.slice(lastIndex), bold: false, highlight: false });
+        }
+
+        // Character-by-character line wrapping preserving style runs
+        let currentLine = [];
+        let currentLineWidth = 0;
+
+        segments.forEach(seg => {
+          const weight = seg.bold ? '700' : '400';
+          targetCtx.font = `${weight} ${fontSize}px ${fontCSS}`;
+
+          for (const ch of seg.text) {
+            const chWidth = targetCtx.measureText(ch).width;
+            if (currentLineWidth + chWidth > maxWidth && currentLine.length > 0) {
+              outputLines.push(currentLine);
+              currentLine = [];
+              currentLineWidth = 0;
+            }
+
+            const lastTok = currentLine[currentLine.length - 1];
+            if (lastTok && lastTok.bold === seg.bold && lastTok.highlight === seg.highlight) {
+              lastTok.text += ch;
+              lastTok.width += chWidth;
+            } else {
+              currentLine.push({
+                text: ch,
+                bold: seg.bold,
+                highlight: seg.highlight,
+                width: chWidth
+              });
+            }
+            currentLineWidth += chWidth;
+          }
+        });
+
+        if (currentLine.length > 0) {
+          outputLines.push(currentLine);
+        }
+      });
+
+      return outputLines;
+    }
+
+    /**
+     * Draw an uploaded photo onto the Canvas with cover/contain, focal point pan, rounded corners & optional gold border
+     */
+    function drawSlidePhotoBox(targetCtx, img, boxX, boxY, boxW, boxH, slide) {
+      if (!img || !img.complete || !img.naturalWidth) return;
+
+      const radius = slide.imageRounded !== false ? 18 : 0;
+      const fit = slide.imageFit || 'cover';
+      const posX = (slide.imagePosX ?? 50) / 100;
+      const posY = (slide.imagePosY ?? 50) / 100;
+
+      targetCtx.save();
+      roundRectPath(targetCtx, boxX, boxY, boxW, boxH, radius);
+      targetCtx.clip();
+
+      if (fit === 'contain') {
+        targetCtx.fillStyle = 'rgba(18, 48, 82, 0.05)';
+        targetCtx.fillRect(boxX, boxY, boxW, boxH);
+      }
+
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const boxRatio = boxW / boxH;
+
+      let drawW, drawH, drawX, drawY;
+      if (fit === 'cover') {
+        if (imgRatio > boxRatio) {
+          drawH = boxH;
+          drawW = boxH * imgRatio;
+        } else {
+          drawW = boxW;
+          drawH = boxW / imgRatio;
+        }
+        drawX = boxX + (boxW - drawW) * posX;
+        drawY = boxY + (boxH - drawH) * posY;
+      } else {
+        if (imgRatio > boxRatio) {
+          drawW = boxW;
+          drawH = boxW / imgRatio;
+        } else {
+          drawH = boxH;
+          drawW = boxH * imgRatio;
+        }
+        drawX = boxX + (boxW - drawW) / 2;
+        drawY = boxY + (boxH - drawH) / 2;
+      }
+
+      targetCtx.drawImage(img, drawX, drawY, drawW, drawH);
+      targetCtx.restore();
+
+      if (slide.imageBorder !== false) {
+        targetCtx.save();
+        roundRectPath(targetCtx, boxX, boxY, boxW, boxH, radius);
+        targetCtx.strokeStyle = 'rgba(197, 179, 142, 0.9)';
+        targetCtx.lineWidth = 2;
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+    }
+
+    /**
+     * Master Render Function for a Single Slide onto any 1080x1080 Canvas Context
+     */
+    function renderCanvas(targetCtx, slide, pageIdx, totalPages) {
+      if (!targetCtx || !slide) return;
+
+      // 1. Always render template background first
+      renderTemplateBackground(targetCtx);
+
+      // Safe inner bounds of the cream card (x=30..1050, y=230..945, inner border inset 8px)
+      const cardInnerLeft = 38;
+      const cardInnerRight = 1042;
+      const cardInnerTop = 238;
+      const cardInnerBottom = 937;
+
+      const padX = slide.paddingX || 68;
+      const fullContentLeft = cardInnerLeft + padX;
+      const fullContentWidth = (cardInnerRight - cardInnerLeft) - padX * 2;
+
+      const hasSource = slide.source && slide.source.trim().length > 0;
+      const footerZoneHeight = (hasSource || slide.showIndicator) ? 62 : 24;
+
+      const availableTop = cardInnerTop + 34;
+      const availableBottom = cardInnerBottom - footerZoneHeight;
+      const availableHeight = availableBottom - availableTop;
+
+      const loadedImg = slide.imageDataUrl ? ensureSlideImageLoaded(slide) : null;
+      const hasImage = !!(loadedImg && loadedImg.complete && loadedImg.naturalWidth > 0);
+      const imgLayout = slide.imageLayout || 'top';
+      const hasImgCaption = hasImage && slide.imageCaption && slide.imageCaption.trim().length > 0;
+      const captionHeight = hasImgCaption ? 30 : 0;
+
+      // Full-Card Image Mode ("純圖滿版")
+      if (hasImage && imgLayout === 'full') {
+        const imgPad = 24;
+        const boxX = cardInnerLeft + imgPad;
+        const boxY = cardInnerTop + imgPad;
+        const boxW = (cardInnerRight - cardInnerLeft) - imgPad * 2;
+        const boxH = (cardInnerBottom - cardInnerTop) - imgPad * 2 - (hasSource || slide.showIndicator ? 34 : 0);
+
+        drawSlidePhotoBox(targetCtx, loadedImg, boxX, boxY, boxW, boxH, slide);
+
+        const overlayText = (slide.imageCaption || slide.title || '').trim();
+        if (overlayText) {
+          targetCtx.save();
+          const radius = slide.imageRounded !== false ? 18 : 0;
+          roundRectPath(targetCtx, boxX, boxY, boxW, boxH, radius);
+          targetCtx.clip();
+
+          const grad = targetCtx.createLinearGradient(0, boxY + boxH - 150, 0, boxY + boxH);
+          grad.addColorStop(0, 'rgba(12, 33, 58, 0)');
+          grad.addColorStop(1, 'rgba(12, 33, 58, 0.85)');
+          targetCtx.fillStyle = grad;
+          targetCtx.fillRect(boxX, boxY + boxH - 150, boxW, 150);
+
+          targetCtx.font = '700 28px "Noto Sans TC", sans-serif';
+          targetCtx.fillStyle = '#F9F7F1';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'bottom';
+          targetCtx.fillText(overlayText, boxX + boxW / 2, boxY + boxH - 22);
+          targetCtx.restore();
+        }
+
+        const cardFooterY = cardInnerBottom - 28;
+        targetCtx.save();
+        if (hasSource) {
+          targetCtx.font = '500 22px "Noto Sans TC", sans-serif';
+          targetCtx.fillStyle = 'rgba(18, 48, 82, 0.62)';
+          targetCtx.textAlign = 'left';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(slide.source.trim(), fullContentLeft, cardFooterY);
+        }
+        if (slide.showIndicator) {
+          const indicatorText = totalPages > 1
+            ? `${pageIdx + 1} / ${totalPages}${pageIdx < totalPages - 1 ? '  →' : ''}`
+            : '1 / 1';
+          targetCtx.font = '700 23px "Inter", "Noto Sans TC", sans-serif';
+          targetCtx.fillStyle = '#9E6B3B';
+          targetCtx.textAlign = 'right';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(indicatorText, cardInnerRight - padX, cardFooterY);
+        }
+        targetCtx.restore();
+        return;
+      }
+
+      // Compute layout geometry for text & image regions
+      let textLeft = fullContentLeft;
+      let textWidth = fullContentWidth;
+      let imgBox = null;
+      const imgGap = 26;
+
+      if (hasImage) {
+        const rawSize = slide.imageSize || 270;
+        if (imgLayout === 'left' || imgLayout === 'right') {
+          const sideW = Math.min(Math.max(rawSize, 200), Math.round(fullContentWidth * 0.56));
+          const sideH = availableHeight - captionHeight;
+          textWidth = fullContentWidth - sideW - imgGap;
+
+          if (imgLayout === 'left') {
+            imgBox = { x: fullContentLeft, y: availableTop, w: sideW, h: sideH };
+            textLeft = fullContentLeft + sideW + imgGap;
+          } else {
+            textLeft = fullContentLeft;
+            imgBox = { x: fullContentLeft + textWidth + imgGap, y: availableTop, w: sideW, h: sideH };
+          }
+        } else {
+          const bannerH = Math.min(Math.max(rawSize, 150), Math.round(availableHeight * 0.65));
+          imgBox = { x: fullContentLeft, y: availableTop, w: fullContentWidth, h: bannerH };
+        }
+      }
+
+      const bodyFontCSS = slide.fontFamily === 'serif'
+        ? '"Noto Serif TC", serif'
+        : '"Noto Sans TC", "Inter", sans-serif';
+
+      // Measure text elements
+      let tagHeight = 0;
+      const hasTag = slide.tag && slide.tag.trim().length > 0;
+      if (hasTag) {
+        tagHeight = 46 + 24;
+      }
+
+      const titleSize = slide.titleSize || 52;
+      const titleLineHeight = Math.round(titleSize * 1.32);
+      const hasTitle = slide.title && slide.title.trim().length > 0;
+      const titleLines = hasTitle ? wrapTitleLines(targetCtx, slide.title, textWidth, titleSize) : [];
+      const titleBlockHeight = titleLines.length > 0 ? (titleLines.length * titleLineHeight + 28) : 0;
+
+      const hasBody = slide.body && slide.body.trim().length > 0;
+      const dividerHeight = (hasTitle && hasBody) ? 26 : 0;
+
+      const bodySize = slide.bodySize || 34;
+      const bodyLineHeight = Math.round(bodySize * (slide.lineHeight || 1.65));
+      const paraSpacing = slide.paraSpacing || 24;
+
+      const paragraphs = hasBody ? slide.body.split(/\n\s*\n/) : [];
+      const wrappedParagraphs = paragraphs.map(p =>
+        wrapStyledParagraph(targetCtx, p, textWidth, bodySize, bodyFontCSS)
+      );
+
+      let bodyBlockHeight = 0;
+      wrappedParagraphs.forEach((pLines, idx) => {
+        bodyBlockHeight += pLines.length * bodyLineHeight;
+        if (idx < wrappedParagraphs.length - 1) {
+          bodyBlockHeight += paraSpacing;
+        }
+      });
+
+      const totalTextHeight = tagHeight + titleBlockHeight + dividerHeight + bodyBlockHeight;
+
+      let textStartY = availableTop;
+      if (hasImage && (imgLayout === 'top' || imgLayout === 'bottom')) {
+        const imgTotalBlockH = imgBox.h + captionHeight;
+        const combinedH = imgTotalBlockH + (totalTextHeight > 0 ? imgGap + totalTextHeight : 0);
+
+        let blockTopY = availableTop;
+        if (slide.vAlign === 'center' && combinedH < availableHeight) {
+          blockTopY = availableTop + (availableHeight - combinedH) / 2;
+        }
+
+        if (imgLayout === 'top') {
+          imgBox.y = blockTopY;
+          textStartY = blockTopY + imgTotalBlockH + imgGap;
+        } else {
+          textStartY = blockTopY;
+          imgBox.y = totalTextHeight > 0 ? (blockTopY + totalTextHeight + imgGap) : blockTopY;
+        }
+      } else {
+        if (slide.vAlign === 'center' && totalTextHeight < availableHeight) {
+          textStartY = availableTop + (availableHeight - totalTextHeight) / 2;
+        }
+      }
+
+      targetCtx.save();
+      roundRectPath(targetCtx, cardInnerLeft + 2, cardInnerTop + 2, (cardInnerRight - cardInnerLeft) - 4, (cardInnerBottom - cardInnerTop) - 4, 16);
+      targetCtx.clip();
+
+      // Render Image Box & Optional Image Caption
+      if (hasImage && imgBox) {
+        drawSlidePhotoBox(targetCtx, loadedImg, imgBox.x, imgBox.y, imgBox.w, imgBox.h, slide);
+
+        if (hasImgCaption) {
+          targetCtx.font = '500 20px "Noto Sans TC", sans-serif';
+          targetCtx.fillStyle = 'rgba(18, 48, 82, 0.65)';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'top';
+          targetCtx.fillText(slide.imageCaption.trim(), imgBox.x + imgBox.w / 2, imgBox.y + imgBox.h + 8);
+        }
+      }
+
+      let cursorY = textStartY;
+
+      // A. Category Tag Pill
+      if (hasTag) {
+        targetCtx.font = '700 23px "Noto Sans TC", sans-serif';
+        const tagText = slide.tag.trim();
+        const tagTextW = targetCtx.measureText(tagText).width;
+        const pillW = tagTextW + 36;
+        const pillH = 42;
+        const pillX = slide.titleAlign === 'center'
+          ? textLeft + (textWidth - pillW) / 2
+          : textLeft;
+
+        roundRectPath(targetCtx, pillX, cursorY, pillW, pillH, 999);
+        targetCtx.fillStyle = 'rgba(18, 48, 82, 0.08)';
+        targetCtx.fill();
+        targetCtx.strokeStyle = 'rgba(184, 163, 120, 0.9)';
+        targetCtx.lineWidth = 1.5;
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = '#123052';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(tagText, pillX + 18, cursorY + pillH / 2 + 1);
+
+        cursorY += pillH + 26;
+      }
+
+      // B. Title
+      if (titleLines.length > 0) {
+        targetCtx.font = `700 ${titleSize}px "Noto Serif TC", "Noto Sans TC", serif`;
+        targetCtx.fillStyle = slide.titleColor || '#123052';
+        targetCtx.textBaseline = 'top';
+        targetCtx.textAlign = slide.titleAlign === 'center' ? 'center' : 'left';
+        const titleX = slide.titleAlign === 'center' ? textLeft + textWidth / 2 : textLeft;
+
+        titleLines.forEach(line => {
+          targetCtx.fillText(line, titleX, cursorY);
+          cursorY += titleLineHeight;
+        });
+        cursorY += 16;
+      }
+
+      // C. Editorial Gold Accent Rule
+      if (hasTitle && hasBody) {
+        targetCtx.strokeStyle = '#C5B38E';
+        targetCtx.lineWidth = 2.5;
+        const ruleW = 72;
+        const ruleX = slide.titleAlign === 'center'
+          ? textLeft + (textWidth - ruleW) / 2
+          : textLeft;
+        targetCtx.beginPath();
+        targetCtx.moveTo(ruleX, cursorY + 4);
+        targetCtx.lineTo(ruleX + ruleW, cursorY + 4);
+        targetCtx.stroke();
+        cursorY += 28;
+      }
+
+      // D. Body Paragraphs
+      targetCtx.textBaseline = 'top';
+      targetCtx.textAlign = 'left';
+
+      wrappedParagraphs.forEach((pLines, pIdx) => {
+        pLines.forEach(lineTokens => {
+          let lineX = textLeft;
+          lineTokens.forEach(tok => {
+            const weight = tok.bold ? '700' : '400';
+            targetCtx.font = `${weight} ${bodySize}px ${bodyFontCSS}`;
+
+            if (tok.highlight) {
+              targetCtx.fillStyle = 'rgba(158, 107, 59, 0.14)';
+              roundRectPath(targetCtx, lineX - 2, cursorY + 2, tok.width + 4, bodySize * 1.15, 6);
+              targetCtx.fill();
+              targetCtx.fillStyle = '#9E6B3B';
+            } else if (tok.bold) {
+              targetCtx.fillStyle = '#0C213A';
+            } else {
+              targetCtx.fillStyle = '#1E3550';
+            }
+
+            targetCtx.fillText(tok.text, lineX, cursorY);
+            lineX += tok.width;
+          });
+          cursorY += bodyLineHeight;
+        });
+
+        if (pIdx < wrappedParagraphs.length - 1) {
+          cursorY += paraSpacing;
+        }
+      });
+
+      targetCtx.restore();
+
+      // E. Bottom Card Footer (Source Note on Left + Page Indicator on Right)
+      const cardFooterY = cardInnerBottom - 30;
+      targetCtx.save();
+      if (hasSource) {
+        targetCtx.font = '500 22px "Noto Sans TC", sans-serif';
+        targetCtx.fillStyle = 'rgba(18, 48, 82, 0.62)';
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(slide.source.trim(), fullContentLeft, cardFooterY);
+      }
+
+      if (slide.showIndicator) {
+        const indicatorText = totalPages > 1
+          ? `${pageIdx + 1} / ${totalPages}${pageIdx < totalPages - 1 ? '  →' : ''}`
+          : '1 / 1';
+        targetCtx.font = '700 23px "Inter", "Noto Sans TC", sans-serif';
+        targetCtx.fillStyle = '#9E6B3B';
+        targetCtx.textAlign = 'right';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(indicatorText, cardInnerRight - padX, cardFooterY);
+      }
+      targetCtx.restore();
+    }
+
+    /**
+     * Update current slide data and trigger re-render
+     */
+    function updateCurrentSlide(patch, shouldSyncUI = false) {
+      const slide = state.slides[state.currentIndex];
+      if (!slide) return;
+      Object.assign(slide, patch);
+      saveDraft();
+      if (shouldSyncUI) {
+        syncUIWithCurrentSlide();
+      }
+      if (ctx) {
+        renderCanvas(ctx, slide, state.currentIndex, state.slides.length);
+      }
+    }
+
+    function addNewPage() {
+      const current = state.slides[state.currentIndex] || createBlankSlide();
+      const newSlide = createBlankSlide(Date.now());
+      newSlide.titleAlign = current.titleAlign;
+      newSlide.titleColor = current.titleColor;
+      newSlide.titleSize = current.titleSize;
+      newSlide.bodySize = current.bodySize;
+      newSlide.lineHeight = current.lineHeight;
+      newSlide.paraSpacing = current.paraSpacing;
+      newSlide.paddingX = current.paddingX;
+      newSlide.vAlign = current.vAlign;
+      newSlide.fontFamily = current.fontFamily;
+      newSlide.showIndicator = current.showIndicator;
+
+      state.slides.splice(state.currentIndex + 1, 0, newSlide);
+      state.currentIndex += 1;
+      saveDraft();
+      syncUIWithCurrentSlide();
+      if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+      showToast(`已新增第 ${state.currentIndex + 1} 頁`);
+    }
+
+    function handleSlideImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('請選擇圖片檔案');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        const slide = state.slides[state.currentIndex];
+        slide.imageDataUrl = dataUrl;
+        ensureSlideImageLoaded(slide, () => {
+          saveDraft();
+          syncUIWithCurrentSlide();
+          if (ctx) renderCanvas(ctx, slide, state.currentIndex, state.slides.length);
+          showToast('已從相簿插入圖片！');
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * Sync all form inputs & buttons with active slide
+     */
+    function syncUIWithCurrentSlide() {
+      const slide = state.slides[state.currentIndex];
+      if (!slide) return;
+      const total = state.slides.length;
+
+      const elTotalCount = document.getElementById('totalPageCount');
+      const elCurrentLabel = document.getElementById('currentPageLabel');
+      const elCanvasIndicator = document.getElementById('canvasPageIndicator');
+      if (elTotalCount) elTotalCount.textContent = total;
+      if (elCurrentLabel) elCurrentLabel.textContent = state.currentIndex + 1;
+      if (elCanvasIndicator) elCanvasIndicator.textContent = `第 ${state.currentIndex + 1} / ${total} 頁 (1080×1080px)`;
+
+      const isFirst = state.currentIndex === 0;
+      const isLast = state.currentIndex === total - 1;
+      const btnMovePrev = document.getElementById('btnMovePrev');
+      const btnMoveNext = document.getElementById('btnMoveNext');
+      const btnCanvasPrev = document.getElementById('btnCanvasPrev');
+      const btnCanvasNext = document.getElementById('btnCanvasNext');
+      const btnDeletePage = document.getElementById('btnDeletePage');
+
+      if (btnMovePrev) btnMovePrev.disabled = isFirst;
+      if (btnMoveNext) btnMoveNext.disabled = isLast;
+      if (btnCanvasPrev) btnCanvasPrev.disabled = isFirst;
+      if (btnCanvasNext) btnCanvasNext.disabled = isLast;
+      if (btnDeletePage) btnDeletePage.disabled = total <= 1;
+
+      // Render Page Tabs
+      const tabsContainer = document.getElementById('pageTabsContainer');
+      if (tabsContainer) {
+        tabsContainer.innerHTML = '';
+        state.slides.forEach((s, idx) => {
+          const active = idx === state.currentIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'shrink-0 px-3.5 py-2 rounded-xl bg-ttNavy text-ttCream text-xs font-bold shadow-sm transition'
+            : 'shrink-0 px-3.5 py-2 rounded-xl bg-ttCream hover:bg-ttBeige/70 text-ttNavy text-xs font-medium border border-ttGold/40 transition';
+          const previewTitle = (s.title || '').replace(/\n/g, ' ').slice(0, 6);
+          btn.textContent = `第 ${idx + 1} 頁${previewTitle ? ' · ' + previewTitle : ''}`;
+          btn.onclick = () => {
+            state.currentIndex = idx;
+            syncUIWithCurrentSlide();
+            if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+          };
+          tabsContainer.appendChild(btn);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'shrink-0 px-3 py-2 rounded-xl bg-ttGold/25 hover:bg-ttGold/40 text-ttNavyDark text-xs font-bold border border-dashed border-ttGoldDark transition flex items-center gap-1';
+        addBtn.innerHTML = '<span>＋ 新增頁面</span>';
+        addBtn.onclick = addNewPage;
+        tabsContainer.appendChild(addBtn);
+      }
+
+      // Text inputs
+      document.getElementById('inputTag').value = slide.tag || '';
+      document.getElementById('inputSource').value = slide.source || '';
+      document.getElementById('inputTitle').value = slide.title || '';
+      document.getElementById('inputBody').value = slide.body || '';
+
+      // Title align & color buttons
+      document.querySelectorAll('.title-align-btn').forEach(btn => {
+        const isActive = btn.dataset.titleAlign === (slide.titleAlign || 'left');
+        btn.classList.toggle('bg-ttNavy', isActive);
+        btn.classList.toggle('text-ttCream', isActive);
+      });
+      document.querySelectorAll('.title-color-btn').forEach(btn => {
+        const isActive = btn.dataset.titleColor === (slide.titleColor || '#123052');
+        btn.classList.toggle('ring-ttNavy', isActive);
+        btn.classList.toggle('ring-transparent', !isActive);
+      });
+
+      // Album Image Controls
+      const hasImg = !!slide.imageDataUrl;
+      document.getElementById('btnPickImageLabel').textContent = hasImg ? '更換相簿圖片' : '從相簿插入圖片';
+      document.getElementById('btnRemoveSlideImage').classList.toggle('hidden', !hasImg);
+      document.getElementById('slideImageControls').classList.toggle('hidden', !hasImg);
+
+      if (hasImg) {
+        const layout = slide.imageLayout || 'top';
+        const isSide = layout === 'left' || layout === 'right';
+        document.getElementById('lblImgSizeSlider').textContent = isSide ? '圖片寬度' : '圖片高度';
+        document.getElementById('rangeImgSize').value = slide.imageSize || 270;
+        document.getElementById('valImgSize').textContent = `${slide.imageSize || 270} px`;
+        document.getElementById('rangeImgSize').disabled = layout === 'full';
+
+        document.getElementById('rangeImgPosX').value = slide.imagePosX ?? 50;
+        document.getElementById('valImgPosX').textContent = `${slide.imagePosX ?? 50}%`;
+        document.getElementById('rangeImgPosY').value = slide.imagePosY ?? 50;
+        document.getElementById('valImgPosY').textContent = `${slide.imagePosY ?? 50}%`;
+
+        document.getElementById('chkImgRounded').checked = slide.imageRounded !== false;
+        document.getElementById('chkImgBorder').checked = slide.imageBorder !== false;
+        document.getElementById('inputImgCaption').value = slide.imageCaption || '';
+
+        document.querySelectorAll('.img-layout-btn').forEach(btn => {
+          const isActive = btn.dataset.imgLayout === layout;
+          btn.classList.toggle('bg-ttNavy', isActive);
+          btn.classList.toggle('text-ttCream', isActive);
+          btn.classList.toggle('bg-white', !isActive);
+        });
+
+        document.querySelectorAll('.img-fit-btn').forEach(btn => {
+          const isActive = btn.dataset.imgFit === (slide.imageFit || 'cover');
+          btn.classList.toggle('bg-ttNavy', isActive);
+          btn.classList.toggle('text-ttCream', isActive);
+        });
+      }
+
+      // Sliders & Typography toggles
+      document.getElementById('rangeTitleSize').value = slide.titleSize || 52;
+      document.getElementById('valTitleSize').textContent = `${slide.titleSize || 52} px`;
+
+      document.getElementById('rangeBodySize').value = slide.bodySize || 34;
+      document.getElementById('valBodySize').textContent = `${slide.bodySize || 34} px`;
+
+      document.getElementById('rangeLineHeight').value = slide.lineHeight || 1.65;
+      document.getElementById('valLineHeight').textContent = `${slide.lineHeight || 1.65} 倍`;
+
+      document.getElementById('rangeParaSpacing').value = slide.paraSpacing || 24;
+      document.getElementById('valParaSpacing').textContent = `${slide.paraSpacing || 24} px`;
+
+      document.getElementById('rangePaddingX').value = slide.paddingX || 68;
+      document.getElementById('valPaddingX').textContent = `${slide.paddingX || 68} px`;
+
+      document.querySelectorAll('.valign-btn').forEach(btn => {
+        const isActive = btn.dataset.valign === (slide.vAlign || 'center');
+        btn.classList.toggle('bg-ttNavy', isActive);
+        btn.classList.toggle('text-ttCream', isActive);
+      });
+
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        const isActive = btn.dataset.font === (slide.fontFamily || 'sans');
+        btn.classList.toggle('bg-ttNavy', isActive);
+        btn.classList.toggle('text-ttCream', isActive);
+      });
+
+      document.getElementById('chkPageIndicator').checked = !!slide.showIndicator;
+    }
+
+    /**
+     * Wrap selected textarea text with markdown-like markers (**bold** or ==highlight==)
+     */
+    function wrapBodySelection(marker) {
+      const textarea = document.getElementById('inputBody');
+      if (!textarea) return;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const text = textarea.value;
+      const selected = text.slice(start, end) || '重點文字';
+      const replacement = `${marker}${selected}${marker}`;
+      textarea.value = text.slice(0, start) + replacement + text.slice(end);
+      textarea.focus();
+      textarea.setSelectionRange(start + marker.length, start + marker.length + selected.length);
+      updateCurrentSlide({ body: textarea.value });
+    }
+
+    /**
+     * Bind all interactive UI events safely
+     */
+    function bindEvents() {
+      // Text Inputs
+      document.getElementById('inputTag').addEventListener('input', e => updateCurrentSlide({ tag: e.target.value }));
+      document.getElementById('inputSource').addEventListener('input', e => updateCurrentSlide({ source: e.target.value }));
+      document.getElementById('inputTitle').addEventListener('input', e => updateCurrentSlide({ title: e.target.value }, true));
+      document.getElementById('inputBody').addEventListener('input', e => updateCurrentSlide({ body: e.target.value }));
+
+      // Inline formatting buttons
+      document.getElementById('btnWrapBold').addEventListener('click', () => wrapBodySelection('**'));
+      document.getElementById('btnWrapHighlight').addEventListener('click', () => wrapBodySelection('=='));
+
+      // Title align & color
+      document.querySelectorAll('.title-align-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateCurrentSlide({ titleAlign: btn.dataset.titleAlign }, true));
+      });
+      document.querySelectorAll('.title-color-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateCurrentSlide({ titleColor: btn.dataset.titleColor }, true));
+      });
+
+      // Typography sliders
+      document.getElementById('rangeTitleSize').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valTitleSize').textContent = `${val} px`;
+        updateCurrentSlide({ titleSize: val });
+      });
+      document.getElementById('rangeBodySize').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valBodySize').textContent = `${val} px`;
+        updateCurrentSlide({ bodySize: val });
+      });
+      document.getElementById('rangeLineHeight').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valLineHeight').textContent = `${val} 倍`;
+        updateCurrentSlide({ lineHeight: val });
+      });
+      document.getElementById('rangeParaSpacing').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valParaSpacing').textContent = `${val} px`;
+        updateCurrentSlide({ paraSpacing: val });
+      });
+      document.getElementById('rangePaddingX').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valPaddingX').textContent = `${val} px`;
+        updateCurrentSlide({ paddingX: val });
+      });
+
+      // Vertical align & font family
+      document.querySelectorAll('.valign-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateCurrentSlide({ vAlign: btn.dataset.valign }, true));
+      });
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateCurrentSlide({ fontFamily: btn.dataset.font }, true));
+      });
+
+      // Page indicator checkbox
+      document.getElementById('chkPageIndicator').addEventListener('change', e => {
+        updateCurrentSlide({ showIndicator: e.target.checked });
+      });
+
+      // Apply typography style to all pages
+      document.getElementById('btnApplyStyleAll').addEventListener('click', () => {
+        const cur = state.slides[state.currentIndex];
+        state.slides.forEach(s => {
+          s.titleAlign = cur.titleAlign;
+          s.titleColor = cur.titleColor;
+          s.titleSize = cur.titleSize;
+          s.bodySize = cur.bodySize;
+          s.lineHeight = cur.lineHeight;
+          s.paraSpacing = cur.paraSpacing;
+          s.paddingX = cur.paddingX;
+          s.vAlign = cur.vAlign;
+          s.fontFamily = cur.fontFamily;
+          s.showIndicator = cur.showIndicator;
+        });
+        saveDraft();
+        showToast('已將字級與排版設定套用至全部頁面');
+      });
+
+      // Carousel navigation
+      const goPrev = () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          syncUIWithCurrentSlide();
+          if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        }
+      };
+      const goNext = () => {
+        if (state.currentIndex < state.slides.length - 1) {
+          state.currentIndex++;
+          syncUIWithCurrentSlide();
+          if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        }
+      };
+      document.getElementById('btnCanvasPrev').addEventListener('click', goPrev);
+      document.getElementById('btnCanvasNext').addEventListener('click', goNext);
+
+      document.getElementById('btnMovePrev').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          const temp = state.slides[state.currentIndex];
+          state.slides[state.currentIndex] = state.slides[state.currentIndex - 1];
+          state.slides[state.currentIndex - 1] = temp;
+          state.currentIndex--;
+          saveDraft();
+          syncUIWithCurrentSlide();
+          if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        }
+      });
+
+      document.getElementById('btnMoveNext').addEventListener('click', () => {
+        if (state.currentIndex < state.slides.length - 1) {
+          const temp = state.slides[state.currentIndex];
+          state.slides[state.currentIndex] = state.slides[state.currentIndex + 1];
+          state.slides[state.currentIndex + 1] = temp;
+          state.currentIndex++;
+          saveDraft();
+          syncUIWithCurrentSlide();
+          if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        }
+      });
+
+      document.getElementById('btnDuplicatePage').addEventListener('click', () => {
+        const copy = JSON.parse(JSON.stringify(state.slides[state.currentIndex]));
+        copy.id = 'slide-' + Date.now();
+        if (copy.imageDataUrl) {
+          ensureSlideImageLoaded(copy);
+        }
+        state.slides.splice(state.currentIndex + 1, 0, copy);
+        state.currentIndex++;
+        saveDraft();
+        syncUIWithCurrentSlide();
+        if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        showToast('已複製本頁');
+      });
+
+      document.getElementById('btnDeletePage').addEventListener('click', () => {
+        if (state.slides.length <= 1) return;
+        const removed = state.slides.splice(state.currentIndex, 1)[0];
+        if (removed) delete slideImageCache[removed.id];
+        if (state.currentIndex >= state.slides.length) {
+          state.currentIndex = state.slides.length - 1;
+        }
+        saveDraft();
+        syncUIWithCurrentSlide();
+        if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        showToast('已刪除該頁');
+      });
+
+      // Album Image Picker & Controls
+      document.getElementById('slideImageInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file) {
+          handleSlideImageFile(file);
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btnRemoveSlideImage').addEventListener('click', () => {
+        const slide = state.slides[state.currentIndex];
+        delete slideImageCache[slide.id];
+        updateCurrentSlide({ imageDataUrl: '', imageCaption: '' }, true);
+        showToast('已移除本頁圖片');
+      });
+
+      document.querySelectorAll('.img-layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          updateCurrentSlide({ imageLayout: btn.dataset.imgLayout }, true);
+        });
+      });
+
+      document.querySelectorAll('.img-fit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          updateCurrentSlide({ imageFit: btn.dataset.imgFit }, true);
+        });
+      });
+
+      document.getElementById('chkImgRounded').addEventListener('change', e => {
+        updateCurrentSlide({ imageRounded: e.target.checked });
+      });
+
+      document.getElementById('chkImgBorder').addEventListener('change', e => {
+        updateCurrentSlide({ imageBorder: e.target.checked });
+      });
+
+      document.getElementById('rangeImgSize').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valImgSize').textContent = `${val} px`;
+        updateCurrentSlide({ imageSize: val });
+      });
+
+      document.getElementById('rangeImgPosX').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valImgPosX').textContent = `${val}%`;
+        updateCurrentSlide({ imagePosX: val });
+      });
+
+      document.getElementById('rangeImgPosY').addEventListener('input', e => {
+        const val = Number(e.target.value);
+        document.getElementById('valImgPosY').textContent = `${val}%`;
+        updateCurrentSlide({ imagePosY: val });
+      });
+
+      document.getElementById('inputImgCaption').addEventListener('input', e => {
+        updateCurrentSlide({ imageCaption: e.target.value });
+      });
+
+      // Drag-and-drop onto preview canvas
+      const dropZone = document.getElementById('canvasDropZone');
+      const dropCue = document.getElementById('dropOverlayCue');
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropZone.addEventListener(evtName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropCue.classList.remove('hidden');
+          dropZone.classList.add('ring-ttNavy');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropZone.addEventListener(evtName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropCue.classList.add('hidden');
+          dropZone.classList.remove('ring-ttNavy');
+        });
+      });
+      dropZone.addEventListener('drop', e => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleSlideImageFile(file);
+      });
+
+      // Clear current slide content
+      document.getElementById('btnClearCurrentText').addEventListener('click', () => {
+        const slide = state.slides[state.currentIndex];
+        delete slideImageCache[slide.id];
+        updateCurrentSlide({
+          tag: '',
+          title: '',
+          body: '',
+          source: '',
+          imageDataUrl: '',
+          imageCaption: ''
+        }, true);
+        showToast(`已清空第 ${state.currentIndex + 1} 頁所有內容`);
+      });
+
+      // Clear all slides content
+      document.getElementById('btnClearAllText').addEventListener('click', () => {
+        state.slides.forEach(s => {
+          delete slideImageCache[s.id];
+          s.tag = '';
+          s.title = '';
+          s.body = '';
+          s.source = '';
+          s.imageDataUrl = '';
+          s.imageCaption = '';
+        });
+        saveDraft();
+        syncUIWithCurrentSlide();
+        if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        showToast('已清空全部頁面的內容');
+      });
+
+      // Custom Background Upload
+      document.getElementById('uploadBgInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            state.customBgImage = img;
+            document.getElementById('btnClearCustomBg').classList.remove('hidden');
+            if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+            showToast('已套用自訂背景圖片');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('btnClearCustomBg').addEventListener('click', () => {
+        state.customBgImage = null;
+        document.getElementById('uploadBgInput').value = '';
+        document.getElementById('btnClearCustomBg').classList.add('hidden');
+        if (ctx) renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        showToast('已恢復預設公共思辨社模板');
+      });
+
+      // Modal 1: Auto-Split Long Text
+      const autoSplitModal = document.getElementById('autoSplitModal');
+      document.getElementById('btnAutoSplitModal').addEventListener('click', () => {
+        autoSplitModal.classList.remove('hidden');
+      });
+      const closeSplit = () => autoSplitModal.classList.add('hidden');
+      document.getElementById('closeAutoSplitModal').addEventListener('click', closeSplit);
+      document.getElementById('cancelAutoSplit').addEventListener('click', closeSplit);
+
+      document.getElementById('confirmAutoSplit').addEventListener('click', () => {
+        const raw = document.getElementById('autoSplitTextarea').value.trim();
+        if (!raw) {
+          showToast('請先貼上文字內容');
+          return;
+        }
+        const chunks = raw.split(/\n\s*---+\s*\n/).map(c => c.trim()).filter(Boolean);
+        const baseStyle = state.slides[state.currentIndex] || createBlankSlide();
+
+        state.slides = chunks.map((chunk, idx) => {
+          const lines = chunk.split('\n');
+          const firstLine = lines[0].trim();
+          const rest = lines.slice(1).join('\n').trim();
+          const slideObj = createBlankSlide(Date.now() + '-' + idx);
+          slideObj.tag = baseStyle.tag;
+          slideObj.title = firstLine;
+          slideObj.titleAlign = baseStyle.titleAlign;
+          slideObj.titleColor = baseStyle.titleColor;
+          slideObj.body = rest;
+          slideObj.titleSize = baseStyle.titleSize;
+          slideObj.bodySize = baseStyle.bodySize;
+          slideObj.lineHeight = baseStyle.lineHeight;
+          slideObj.paraSpacing = baseStyle.paraSpacing;
+          slideObj.paddingX = baseStyle.paddingX;
+          slideObj.vAlign = baseStyle.vAlign;
+          slideObj.fontFamily = baseStyle.fontFamily;
+          slideObj.showIndicator = baseStyle.showIndicator;
+          return slideObj;
+        });
+
+        state.currentIndex = 0;
+        saveDraft();
+        syncUIWithCurrentSlide();
+        if (ctx) renderCanvas(ctx, state.slides[0], 0, state.slides.length);
+        closeSplit();
+        showToast(`成功自動切分為 ${state.slides.length} 頁圖卡！`);
+      });
+
+      // Modal 2: Export Current Page (Photo Album Ready)
+      const exportSingleModal = document.getElementById('exportSingleModal');
+      let currentExportDataUrl = '';
+
+      document.getElementById('btnExportCurrent').addEventListener('click', () => {
+        if (!ctx) return;
+        renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+        currentExportDataUrl = canvas.toDataURL('image/png', 1.0);
+        const imgEl = document.getElementById('exportedSingleImg');
+        imgEl.src = currentExportDataUrl;
+
+        const dlLink = document.getElementById('btnDirectDownload');
+        dlLink.href = currentExportDataUrl;
+        dlLink.download = `TaiwanThinks-第${state.currentIndex + 1}頁.png`;
+
+        exportSingleModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeExportSingle').addEventListener('click', () => {
+        exportSingleModal.classList.add('hidden');
+      });
+
+      document.getElementById('btnNativeShare').addEventListener('click', async () => {
+        try {
+          const res = await fetch(currentExportDataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], `TaiwanThinks-page-${state.currentIndex + 1}.png`, { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: 'Taiwan Thinks 公共思辨社圖卡'
+            });
+          } else {
+            showToast('請直接長按上方圖片，點選「儲存到照片」即可！');
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            showToast('請直接長按上方圖片，點選「儲存到照片」即可！');
+          }
+        }
+      });
+
+      // Modal 3: Export All Pages Gallery
+      const exportAllModal = document.getElementById('exportAllModal');
+      document.getElementById('btnExportAll').addEventListener('click', () => {
+        const grid = document.getElementById('exportAllGrid');
+        grid.innerHTML = '';
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = 1080;
+        offCanvas.height = 1080;
+        const offCtx = offCanvas.getContext('2d');
+
+        state.slides.forEach((slide, idx) => {
+          renderCanvas(offCtx, slide, idx, state.slides.length);
+          const dataUrl = offCanvas.toDataURL('image/png', 1.0);
+
+          const card = document.createElement('div');
+          card.className = 'bg-ttCream/60 rounded-xl p-2.5 border border-ttGold/50 flex flex-col gap-2';
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-bold text-ttNavy px-1">
+              <span>第 ${idx + 1} / ${state.slides.length} 頁</span>
+              <a href="${dataUrl}" download="TaiwanThinks-第${idx + 1}頁.png" class="text-ttGoldDark hover:underline">下載 PNG</a>
+            </div>
+            <img src="${dataUrl}" alt="第 ${idx + 1} 頁" class="w-full aspect-square rounded-lg shadow-sm border border-ttGold/30 object-contain block" />
+          `;
+          grid.appendChild(card);
+        });
+
+        exportAllModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeExportAll').addEventListener('click', () => {
+        exportAllModal.classList.add('hidden');
+      });
+    }
+
+    /**
+     * Initialize application immediately and on font/window ready
+     */
+    function init() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.slides = parsed.map(s => Object.assign(createBlankSlide(s.id), s));
+          }
+        }
+      } catch (e) {
+        state.slides = [createBlankSlide('1')];
+      }
+
+      preloadAllSlideImages();
+      bindEvents();
+      syncUIWithCurrentSlide();
+
+      // Immediate first render so canvas is never blank
+      if (ctx) {
+        renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+      }
+
+      // Re-render once Google Fonts finish loading
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (ctx) {
+            renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+          }
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+    window.addEventListener('load', () => {
+      if (ctx && state.slides[state.currentIndex]) {
+        renderCanvas(ctx, state.slides[state.currentIndex], state.currentIndex, state.slides.length);
+      }
+    });
+  </script>
+</body>
+</html>
